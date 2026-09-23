@@ -1,8 +1,9 @@
+import { can } from '@/assembly/backend'
 import { initLogs, isPaused, logLevel, logs, supportedLogLevels } from '@/assembly/logs'
 import { useCtrlsBar } from '@/composables/use-ctrls-bar'
 import { useTooltip } from '@/composables/use-tooltip'
 import { LIST_DISPLAY_STYLE, LOG_LEVEL, SEARCH_HISTORY_LIMIT } from '@/constant'
-import { logFilter, logFilterEnabled, logFilterRegex, logTypeFilter } from '@/store/logs'
+import { logFilter, logFilterEnabled, logFilterRegex, logTypeFilter, stripAnsi } from '@/store/logs'
 import { logDisplayStyle, logRetentionLimit, logSearchHistory } from '@/store/settings'
 import {
   ArrowDownTrayIcon,
@@ -35,16 +36,33 @@ export default defineComponent({
       const types: string[] = []
       const levels: string[] = []
 
-      for (const log of logs.value) {
-        const index = log.payload.indexOf(' ')
-        const type = index === -1 ? log.payload : log.payload.slice(0, index)
+      if (can('logTypeFilter')) {
+        for (const log of logs.value) {
+          const payload = stripAnsi(log.payload)
+          const startIndex = payload.startsWith('[') ? payload.indexOf(']') + 2 : 0
+          const endIndex = payload.indexOf(':', startIndex)
+          const type = payload.slice(startIndex, endIndex + 1)
 
-        if (!types.includes(type)) {
-          types.push(type)
+          if (!types.includes(type)) {
+            types.push(type)
+          }
+
+          if (!levels.includes(log.type)) {
+            levels.push(log.type)
+          }
         }
+      } else {
+        for (const log of logs.value) {
+          const index = log.payload.indexOf(' ')
+          const type = index === -1 ? log.payload : log.payload.slice(0, index)
 
-        if (!levels.includes(log.type)) {
-          levels.push(log.type)
+          if (!types.includes(type)) {
+            types.push(type)
+          }
+
+          if (!levels.includes(log.type)) {
+            levels.push(log.type)
+          }
         }
       }
 

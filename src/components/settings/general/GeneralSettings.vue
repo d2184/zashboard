@@ -182,7 +182,7 @@
           {{ $t('displayAllFeatures') }}
           <QuestionMarkCircleIcon
             class="h-4 w-4 cursor-pointer"
-            @mouseenter="showTip($event, $t('displayAllFeaturesTip'))"
+            @mouseenter="showTip($event, $t('displayAllFeaturesTip', { core: currentCore }))"
           />
         </div>
         <input
@@ -196,7 +196,7 @@
 </template>
 
 <script setup lang="ts">
-import { can, showDisplayAllFeatures } from '@/assembly/backend'
+import { can, currentCore, showDisplayAllFeatures } from '@/assembly/backend'
 import { upgradeUI } from '@/assembly/version'
 import DashboardSettings from '@/components/common/DashboardSettings.vue'
 import SelectInput from '@/components/common/SelectInput.vue'
